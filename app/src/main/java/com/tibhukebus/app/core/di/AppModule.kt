@@ -1,32 +1,32 @@
-package com.tibhukebus.app.foundation
+package com.tibhukebus.app.core.di
 
 import android.content.Context
 import com.tibhukebus.app.BuildConfig
-import com.tibhukebus.app.foundation.auth.SessionStore
-import com.tibhukebus.app.foundation.auth.SupabaseAuthRepository
-import com.tibhukebus.app.foundation.auth.SupabaseAuthService
-import com.tibhukebus.app.foundation.network.ApiService
-import com.tibhukebus.app.foundation.network.AuthInterceptor
-import com.tibhukebus.app.foundation.network.JsonGuardInterceptor
-import com.tibhukebus.app.foundation.network.foundationJson
+import com.tibhukebus.app.core.network.AuthInterceptor
+import com.tibhukebus.app.core.network.JsonGuardInterceptor
+import com.tibhukebus.app.core.network.appJson
+import com.tibhukebus.app.data.auth.SessionStore
+import com.tibhukebus.app.data.auth.SupabaseAuthRepository
+import com.tibhukebus.app.data.auth.SupabaseAuthService
+import com.tibhukebus.app.data.remote.ApiService
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import java.util.concurrent.TimeUnit
+import javax.inject.Named
+import javax.inject.Singleton
 import kotlinx.coroutines.runBlocking
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import java.util.concurrent.TimeUnit
-import javax.inject.Named
-import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
-object FoundationModule {
+object AppModule {
 
     @Provides
     @Singleton
@@ -37,7 +37,7 @@ object FoundationModule {
     @Named("supabase")
     fun provideSupabaseRetrofit(): Retrofit = Retrofit.Builder()
         .baseUrl(BuildConfig.SUPABASE_URL.trimEnd('/') + "/")
-        .addConverterFactory(foundationJson().asConverterFactory("application/json".toMediaType()))
+        .addConverterFactory(appJson().asConverterFactory("application/json".toMediaType()))
         .client(baseClient().addDebugLogging().build())
         .build()
 
@@ -69,7 +69,7 @@ object FoundationModule {
         return Retrofit.Builder()
             .baseUrl(BuildConfig.API_BASE_URL.trimEnd('/') + "/")
             .client(client)
-            .addConverterFactory(foundationJson().asConverterFactory("application/json".toMediaType()))
+            .addConverterFactory(appJson().asConverterFactory("application/json".toMediaType()))
             .build()
     }
 

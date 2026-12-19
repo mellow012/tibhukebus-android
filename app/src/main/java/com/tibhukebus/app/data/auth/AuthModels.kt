@@ -1,4 +1,4 @@
-package com.tibhukebus.app.foundation.auth
+package com.tibhukebus.app.data.auth
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

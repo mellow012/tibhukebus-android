@@ -1,4 +1,4 @@
-package com.tibhukebus.app.foundation.auth
+package com.tibhukebus.app.feature.auth
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*

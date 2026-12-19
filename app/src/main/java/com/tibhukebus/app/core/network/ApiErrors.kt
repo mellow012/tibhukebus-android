@@ -1,7 +1,7 @@
-package com.tibhukebus.app.foundation.network
+package com.tibhukebus.app.core.network
 
-import retrofit2.Response
 import java.io.IOException
+import retrofit2.Response
 
 /** An error whose message is safe to show to the user. */
 class NetworkException(message: String) : IOException(message)

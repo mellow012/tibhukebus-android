@@ -1,10 +1,10 @@
 package com.tibhukebus.app.data.repository
 
+import com.tibhukebus.app.core.network.bodyOrThrow
 import com.tibhukebus.app.core.util.runCatchingCancellable
 import com.tibhukebus.app.data.mapper.toTrip
+import com.tibhukebus.app.data.remote.ApiService
 import com.tibhukebus.app.domain.model.Trip
-import com.tibhukebus.app.foundation.network.ApiService
-import com.tibhukebus.app.foundation.network.bodyOrThrow
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton

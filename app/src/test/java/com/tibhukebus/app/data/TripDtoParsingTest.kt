@@ -1,7 +1,7 @@
 package com.tibhukebus.app.data
 
+import com.tibhukebus.app.core.network.appJson
 import com.tibhukebus.app.data.remote.dto.TripListResponse
-import com.tibhukebus.app.foundation.network.foundationJson
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -25,7 +25,7 @@ class TripDtoParsingTest {
 
     @Test
     fun `real response parses with every field in the right place`() {
-        val response = foundationJson().decodeFromString<TripListResponse>(sample)
+        val response = appJson().decodeFromString<TripListResponse>(sample)
         val trip = response.data.single()
 
         assertTrue(response.success)
@@ -44,7 +44,7 @@ class TripDtoParsingTest {
     fun `nulls and unknown fields do not break parsing`() {
         val json = """{"success":true,"data":[{"id":"x","date":"2026-12-19","origin":"A","destination":"B",
             "amenities":null,"somethingNew":123}]}"""
-        val trip = foundationJson().decodeFromString<TripListResponse>(json).data.single()
+        val trip = appJson().decodeFromString<TripListResponse>(json).data.single()
 
         assertEquals(emptyList<String>(), trip.amenities)
     }

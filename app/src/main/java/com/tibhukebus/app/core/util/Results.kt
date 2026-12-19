@@ -1,9 +1,9 @@
 package com.tibhukebus.app.core.util
 
-import com.tibhukebus.app.foundation.network.NetworkException
+import com.tibhukebus.app.core.network.NetworkException
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.SerializationException
-import java.io.IOException
 
 /** Like runCatching, but never swallows coroutine cancellation. */
 inline fun <T> runCatchingCancellable(block: () -> T): Result<T> =

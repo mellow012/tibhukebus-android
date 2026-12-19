@@ -1,10 +1,10 @@
-package com.tibhukebus.app.foundation.auth
+package com.tibhukebus.app.data.auth
 
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.tibhukebus.app.foundation.network.AccessTokenStore
+import com.tibhukebus.app.core.network.AccessTokenStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

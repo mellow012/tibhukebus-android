@@ -1,8 +1,9 @@
-package com.tibhukebus.app.foundation.auth
+package com.tibhukebus.app.data.auth
 
 import com.tibhukebus.app.BuildConfig
+import com.tibhukebus.app.core.network.AccessTokenStore
 import com.tibhukebus.app.core.util.runCatchingCancellable
-import com.tibhukebus.app.foundation.network.AccessTokenStore
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -11,49 +12,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import retrofit2.HttpException
-import retrofit2.http.Body
-import retrofit2.http.Header
-import retrofit2.http.POST
-import retrofit2.http.Query
-import java.io.IOException
-
-sealed class SessionState {
-    /** Kept for the splash screen round; the session is now known synchronously at startup. */
-    object Loading : SessionState()
-    object Unauthenticated : SessionState()
-    data class Authenticated(val session: AuthSession) : SessionState()
-}
-
-/** An auth failure whose message is safe to show to the user. */
-class AuthException(message: String) : Exception(message)
-
-interface SupabaseAuthService {
-    @POST("auth/v1/token")
-    suspend fun passwordLogin(
-        @Query("grant_type") grantType: String = "password",
-        @Header("apikey") anonKey: String,
-        @Body body: PasswordRequest
-    ): AuthSession
-
-    @POST("auth/v1/signup")
-    suspend fun signUp(
-        @Header("apikey") anonKey: String,
-        @Body body: PasswordRequest
-    ): SignUpResponse
-
-    @POST("auth/v1/recover")
-    suspend fun recover(
-        @Header("apikey") anonKey: String,
-        @Body body: RecoveryRequest
-    )
-
-    @POST("auth/v1/token")
-    suspend fun refresh(
-        @Query("grant_type") grantType: String = "refresh_token",
-        @Header("apikey") anonKey: String,
-        @Body body: RefreshRequest
-    ): AuthSession
-}
 
 class SupabaseAuthRepository(
     private val sessionStore: SessionStore,

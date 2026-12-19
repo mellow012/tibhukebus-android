@@ -1,11 +1,18 @@
 <resources>
     <string name="app_name">TibhukeBus</string>
 
+    <!-- Actions -->
+    <string name="action_retry">Retry</string>
+
+    <!-- Tabs -->
+    <string name="tab_trips">Trips</string>
+    <string name="tab_bookings">Bookings</string>
+    <string name="tab_account">Account</string>
+
     <!-- Trips -->
     <string name="trips_title">Available trips</string>
-    <string name="trips_empty">No trips available right now</string>
-    <string name="trips_log_out">Log out</string>
-    <string name="trips_retry">Retry</string>
+    <string name="trips_empty_title">No trips right now</string>
+    <string name="trips_empty_message">New departures are added regularly. Pull down to refresh.</string>
     <string name="trip_managed">Managed</string>
     <string name="trip_per_person">per person</string>
     <string name="trip_time_tbc">Time to be confirmed</string>
@@ -16,4 +23,15 @@
     <string name="trip_distance_km">%1$s km</string>
     <string name="trip_cross_border">Cross-border</string>
     <string name="trip_booking_closed">Booking closed</string>
+
+    <!-- Bookings -->
+    <string name="bookings_title">My bookings</string>
+    <string name="bookings_empty_title">No bookings yet</string>
+    <string name="bookings_empty_message">Trips you request will show up here, with their status and tickets.</string>
+
+    <!-- Account -->
+    <string name="account_title">Account</string>
+    <string name="account_support">Contact support</string>
+    <string name="account_support_hint">Chat with us on WhatsApp</string>
+    <string name="account_log_out">Log out</string>
 </resources>

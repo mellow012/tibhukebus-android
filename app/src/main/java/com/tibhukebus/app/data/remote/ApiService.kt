@@ -1,4 +1,4 @@
-package com.tibhukebus.app.foundation.network
+package com.tibhukebus.app.data.remote
 
 import com.tibhukebus.app.data.remote.dto.BookingDto
 import com.tibhukebus.app.data.remote.dto.BookingListResponse

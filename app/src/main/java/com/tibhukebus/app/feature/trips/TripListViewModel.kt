@@ -5,14 +5,13 @@ import androidx.lifecycle.viewModelScope
 import com.tibhukebus.app.core.util.toUserMessage
 import com.tibhukebus.app.data.repository.TripRepository
 import com.tibhukebus.app.domain.model.Trip
-import com.tibhukebus.app.foundation.auth.SupabaseAuthRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 data class TripListUiState(
     val loading: Boolean = true,
@@ -23,8 +22,7 @@ data class TripListUiState(
 
 @HiltViewModel
 class TripListViewModel @Inject constructor(
-    private val trips: TripRepository,
-    private val auth: SupabaseAuthRepository
+    private val trips: TripRepository
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TripListUiState())
@@ -37,8 +35,6 @@ class TripListViewModel @Inject constructor(
     fun retry() = fetch(initial = true)
 
     fun refresh() = fetch(initial = false)
-
-    fun logout() = auth.logout()
 
     private fun fetch(initial: Boolean) {
         viewModelScope.launch {

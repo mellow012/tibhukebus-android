@@ -1,4 +1,4 @@
-package com.tibhukebus.app.foundation.network
+package com.tibhukebus.app.core.network
 
 import okhttp3.OkHttpClient
 import okhttp3.Request

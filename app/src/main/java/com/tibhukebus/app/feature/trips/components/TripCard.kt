@@ -29,14 +29,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.tibhukebus.app.R
+import com.tibhukebus.app.core.designsystem.components.InfoChip
 import com.tibhukebus.app.core.util.formatClock
 import com.tibhukebus.app.core.util.formatDuration
 import com.tibhukebus.app.core.util.formatGrouped
@@ -200,50 +199,29 @@ private fun DetailChips(trip: Trip) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        InfoChip(Icons.Outlined.DateRange, formatShortDate(trip.departureDate))
+        InfoChip(text = formatShortDate(trip.departureDate), icon = Icons.Outlined.DateRange)
         if (trip.seatsLeft > 0) {
             val seats = if (trip.seatsLeft == 1) {
                 stringResource(R.string.trip_seats_left_one)
             } else {
                 stringResource(R.string.trip_seats_left_many, trip.seatsLeft)
             }
-            InfoChip(Icons.Outlined.Person, seats)
+            InfoChip(text = seats, icon = Icons.Outlined.Person)
         }
         trip.distanceKm?.let {
-            InfoChip(Icons.Outlined.Place, stringResource(R.string.trip_distance_km, formatGrouped(it.toLong())))
+            InfoChip(
+                text = stringResource(R.string.trip_distance_km, formatGrouped(it.toLong())),
+                icon = Icons.Outlined.Place
+            )
         }
         if (trip.isCrossBorder) {
-            InfoChip(Icons.Outlined.Public, stringResource(R.string.trip_cross_border))
+            InfoChip(text = stringResource(R.string.trip_cross_border), icon = Icons.Outlined.Public)
         }
         if (!trip.isBookable) {
             InfoChip(
-                icon = null,
                 text = stringResource(R.string.trip_booking_closed),
                 tint = MaterialTheme.colorScheme.secondary
             )
-        }
-    }
-}
-
-@Composable
-private fun InfoChip(
-    icon: ImageVector?,
-    text: String,
-    tint: Color = MaterialTheme.colorScheme.onSurfaceVariant
-) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.background
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            if (icon != null) {
-                Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp), tint = tint)
-                Spacer(Modifier.width(6.dp))
-            }
-            Text(text, style = MaterialTheme.typography.labelLarge, color = tint)
         }
     }
 }
