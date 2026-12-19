@@ -1,118 +1,94 @@
 package com.tibhukebus.app.foundation.network
 
-import android.util.Log
-import com.tibhukebus.app.BuildConfig
-import com.tibhukebus.app.foundation.auth.SupabaseAuthRepository
-import kotlinx.coroutines.runBlocking
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.Interceptor
-import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Request
 import okhttp3.Response
-import java.io.IOException
-import java.util.concurrent.locks.ReentrantLock
-import kotlin.concurrent.withLock
+import timber.log.Timber
 
 fun foundationJson() = Json {
     ignoreUnknownKeys = true
     isLenient = true
     encodeDefaults = true
+    coerceInputValues = true
 }
 
-@Serializable
-data class ScheduleSearchResponse(
-    val data: List<TripDto>? = null,
-    val schedules: List<TripDto>? = null,
-    val trips: List<TripDto>? = null
-)
+/** Where the interceptor reads the current access token from. */
+interface AccessTokenStore {
+    val accessToken: String?
 
-@Serializable
-data class TripDto(
-    val id: String,
-    val route: String? = null,
-    val origin: String? = null,
-    val destination: String? = null,
-    val date: String? = null,
-    @SerialName("departure_date") val departureDate: String? = null,
-    @SerialName("operator_name") val operatorName: String? = null,
-    @SerialName("company_name") val companyName: String? = null,
-    val price: Double? = null,
-    @SerialName("seats_left") val seatsLeft: Int? = null,
-    @SerialName("available_seats") val availableSeats: Int? = null
-)
+    /** True when the token is about to expire and should be refreshed before use. */
+    fun isExpiringSoon(): Boolean = false
 
-@Serializable
-data class BookingListResponse(
-    val data: List<BookingDto>
-)
+    fun clear()
+}
 
-@Serializable
-data class BookingDto(
-    val id: String,
-    val reference: String,
-    val status: String,
-    @SerialName("total_amount") val totalAmount: Double,
-    @SerialName("created_at") val createdAt: String
-)
-
+/**
+ * Adds the bearer token, refreshes it shortly before it expires, and retries once on a 401.
+ * [refresh] is blocking and returns the new access token, or null if refreshing failed.
+ */
 class AuthInterceptor(
-    private val authRepository: SupabaseAuthRepository,
-    private val supabaseKey: String
+    private val tokens: AccessTokenStore,
+    private val refresh: () -> String?
 ) : Interceptor {
-    private val lock = ReentrantLock()
+    private val lock = Any()
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        val originalRequest = chain.request()
-        val session = authRepository.session.value
-        
-        val authenticatedRequest = originalRequest.newBuilder()
-            .apply {
-                if (originalRequest.url.host.endsWith("supabase.co")) {
-                    header("apikey", supabaseKey)
-                }
-                session?.accessToken?.let { header("Authorization", "Bearer $it") }
-            }
-            .build()
-
-        val response = chain.proceed(authenticatedRequest)
-
-        if (BuildConfig.DEBUG && !response.isSuccessful) {
-            val contentType = response.body?.contentType()?.toString() ?: ""
-            if (!contentType.contains("application/json", ignoreCase = true)) {
-                val source = response.peekBody(300).source()
-                try {
-                    val snippet = source.readUtf8()
-                    Log.w("AuthInterceptor", "Non-JSON error from ${originalRequest.url}: $snippet")
-                } catch (e: Exception) {
-                    Log.e("AuthInterceptor", "Failed to read body snippet", e)
-                }
-            }
+        val original = chain.request()
+        var token = tokens.accessToken
+        if (token != null && tokens.isExpiringSoon()) {
+            token = refreshOnce(token) ?: token
         }
 
-        if (response.code == 401) {
-            lock.withLock {
-                val currentSession = authRepository.session.value
-                if (currentSession != null && currentSession.accessToken == session?.accessToken) {
-                    val newSession = runBlocking { authRepository.refreshSession() }
-                    if (newSession != null) {
-                        response.close()
-                        val retryRequest = originalRequest.newBuilder()
-                            .apply {
-                                if (originalRequest.url.host.endsWith("supabase.co")) {
-                                    header("apikey", supabaseKey)
-                                }
-                                header("Authorization", "Bearer ${newSession.accessToken}")
-                            }
-                            .build()
-                        return chain.proceed(retryRequest)
-                    } else {
-                        authRepository.logout()
-                    }
-                }
-            }
-        }
+        val response = chain.proceed(original.withBearer(token))
+        if (response.code != 401 || token == null) return response
 
+        val fresh = refreshOnce(token)
+        if (fresh == null) {
+            tokens.clear()
+            return response
+        }
+        response.close()
+        return chain.proceed(original.withBearer(fresh))
+    }
+
+    /** Only one thread refreshes; the others reuse the token it produced. */
+    private fun refreshOnce(stale: String): String? = synchronized(lock) {
+        val current = tokens.accessToken
+        if (current != null && current != stale) current else refresh()
+    }
+
+    private fun Request.withBearer(token: String?): Request =
+        if (token == null) this else newBuilder().header("Authorization", "Bearer $token").build()
+}
+
+/**
+ * Turns redirects and non-JSON bodies (login pages, error pages) into a friendly error
+ * instead of letting the JSON parser fail on HTML. Add [ALLOW_NON_JSON] to a request
+ * for endpoints that legitimately return files.
+ */
+class JsonGuardInterceptor : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val allowNonJson = request.header(ALLOW_NON_JSON) != null
+        val outgoing = if (allowNonJson) request.newBuilder().removeHeader(ALLOW_NON_JSON).build() else request
+
+        val response = chain.proceed(outgoing)
+        if (allowNonJson) return response
+
+        val contentType = response.header("Content-Type").orEmpty()
+        val isJson = contentType.contains("json", ignoreCase = true)
+        val isEmpty = contentType.isBlank() && response.body.contentLength() == 0L
+        if (response.isRedirect || !(isJson || isEmpty)) {
+            Timber.w("Unexpected API response: %d '%s' for %s", response.code, contentType, request.url.encodedPath)
+            response.close()
+            throw NetworkException(UNREACHABLE_MESSAGE)
+        }
         return response
+    }
+
+    companion object {
+        const val ALLOW_NON_JSON = "X-Allow-Non-Json"
+        const val UNREACHABLE_MESSAGE = "Could not reach the server, try again"
     }
 }

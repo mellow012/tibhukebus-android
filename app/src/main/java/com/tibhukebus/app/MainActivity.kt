@@ -26,7 +26,7 @@ import com.tibhukebus.app.foundation.auth.LoginScreen
 import com.tibhukebus.app.foundation.auth.RegisterScreen
 import com.tibhukebus.app.foundation.auth.SessionState
 import com.tibhukebus.app.foundation.auth.SupabaseAuthRepository
-import com.tibhukebus.app.foundation.home.HomeScreen
+import com.tibhukebus.app.feature.trips.TripListScreen
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun AppNavigation(authRepository: SupabaseAuthRepository) {
     val navController = rememberNavController()
-    val sessionState by authRepository.sessionState.collectAsState(SessionState.Loading)
+    val sessionState by authRepository.sessionState.collectAsState()
 
     if (sessionState == SessionState.Loading) {
         TibhukeSplashScreen()
@@ -78,7 +78,7 @@ fun AppNavigation(authRepository: SupabaseAuthRepository) {
         }
         composable("forgot") { ForgotPasswordScreen(onBack = { navController.popBackStack() }) }
         composable("home") {
-            HomeScreen(onLoggedOut = {
+            TripListScreen(onLoggedOut = {
                 navController.navigate("login") { popUpTo("home") { inclusive = true } }
             })
         }

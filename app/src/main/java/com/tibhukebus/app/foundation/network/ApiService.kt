@@ -1,5 +1,8 @@
 package com.tibhukebus.app.foundation.network
 
+import com.tibhukebus.app.data.remote.dto.BookingDto
+import com.tibhukebus.app.data.remote.dto.BookingListResponse
+import com.tibhukebus.app.data.remote.dto.TripListResponse
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
@@ -14,7 +17,7 @@ interface ApiService {
         @Query("page") page: Int? = null,
         @Query("limit") limit: Int? = null,
         @Query("sortBy") sortBy: String? = null
-    ): Response<ScheduleSearchResponse>
+    ): Response<TripListResponse>
 
     @GET("api/bookings")
     suspend fun getBookings(): Response<BookingListResponse>

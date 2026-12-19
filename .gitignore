@@ -1,13 +1,19 @@
-*.iml
+# Gradle / build output
 .gradle/
-/local.properties
-/.idea/
-.DS_Store
 build/
 /captures
 .externalNativeBuild
 .cxx
 /wrapper/
+
+# IDE
+.idea/
+*.iml
+
+# Secrets and local config - never commit these
+/local.properties
 google-services.json
 *.jks
-*.keystore      
+*.keystore
+
+.DS_Store
