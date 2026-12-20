@@ -40,7 +40,7 @@ class SupabaseAuthRepository(
             )
             sessionStore.save(session)
             session
-        }.mapFailure { it.toAuthException(registering = false) }
+        }.mapFailure { it.toAuthException(AuthAction.SignIn) }
 
     suspend fun register(
         email: String,
@@ -58,16 +58,26 @@ class SupabaseAuthRepository(
                     mapOf("first_name" to firstName, "last_name" to lastName, "phone" to phone)
                 )
             )
-            val session = response.toSessionOrNull()
-                ?: throw AuthException("Account created. Check your email to confirm it, then sign in.")
+            val session = response.toSessionOrNull() ?: throw EmailConfirmationRequiredException()
             sessionStore.save(session)
             session
-        }.mapFailure { it.toAuthException(registering = true) }
+        }.mapFailure { it.toAuthException(AuthAction.Register) }
+
+    /** [rawNonce] is the unhashed nonce whose SHA-256 was given to Google when asking for the token. */
+    suspend fun loginWithGoogle(idToken: String, rawNonce: String): Result<AuthSession> =
+        runCatchingCancellable {
+            val session = service.idTokenLogin(
+                anonKey = BuildConfig.SUPABASE_ANON_KEY,
+                body = IdTokenRequest(provider = "google", idToken = idToken, nonce = rawNonce)
+            )
+            sessionStore.save(session)
+            session
+        }.mapFailure { it.toAuthException(AuthAction.Google) }
 
     suspend fun forgotPassword(email: String): Result<Unit> =
         runCatchingCancellable {
             service.recover(BuildConfig.SUPABASE_ANON_KEY, RecoveryRequest(email))
-        }.mapFailure { it.toAuthException(registering = false) }
+        }.mapFailure { it.toAuthException(AuthAction.SignIn) }
 
     /** Returns the new session, or null when there is nothing to refresh or refreshing failed. */
     suspend fun refreshSession(): AuthSession? =
@@ -90,14 +100,16 @@ private fun AuthSession?.toState(): SessionState =
 private inline fun <T> Result<T>.mapFailure(transform: (Throwable) -> Throwable): Result<T> =
     fold(onSuccess = { Result.success(it) }, onFailure = { Result.failure(transform(it)) })
 
-private fun Throwable.toAuthException(registering: Boolean): Throwable = when (this) {
+private enum class AuthAction { SignIn, Register, Google }
+
+private fun Throwable.toAuthException(action: AuthAction): Throwable = when (this) {
     is AuthException -> this
     is HttpException -> AuthException(
         when (code()) {
-            400, 401 -> if (registering) {
-                "We couldn't create the account. The email may already be registered."
-            } else {
-                "Invalid email or password."
+            400, 401 -> when (action) {
+                AuthAction.SignIn -> "Invalid email or password."
+                AuthAction.Register -> "We couldn't create the account. The email may already be registered."
+                AuthAction.Google -> "Google sign-in didn't work. Please try again or use your email."
             }
             422 -> "Please check your details and try again."
             429 -> "Too many attempts. Please wait a moment and try again."

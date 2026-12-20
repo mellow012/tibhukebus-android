@@ -13,6 +13,14 @@ data class PasswordRequest(
 @Serializable
 data class RecoveryRequest(val email: String)
 
+/** Sign-in with a Google ID token obtained on the phone. [nonce] is the raw (unhashed) nonce. */
+@Serializable
+data class IdTokenRequest(
+    val provider: String,
+    @SerialName("id_token") val idToken: String,
+    val nonce: String? = null
+)
+
 @Serializable
 data class RefreshRequest(
     @SerialName("refresh_token") val refreshToken: String

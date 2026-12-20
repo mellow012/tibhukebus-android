@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The system splash masks its icon with a circle (about 192dp across), so the wide logo is
+    scaled to 160 x 90dp, which fits inside it. The full-size logo appears on the in-app splash.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="160dp"
+        android:height="90dp"
+        android:gravity="center">
+        <bitmap
+            android:gravity="fill"
+            android:src="@drawable/tibhukebus_logo_transparent" />
+    </item>
+</layer-list>

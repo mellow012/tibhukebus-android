@@ -9,4 +9,8 @@ sealed class SessionState {
 }
 
 /** An auth failure whose message is safe to show to the user. */
-class AuthException(message: String) : Exception(message)
+open class AuthException(message: String) : Exception(message)
+
+/** Sign-up worked, but the account must be confirmed from an email before signing in. */
+class EmailConfirmationRequiredException :
+    AuthException("Account created. Check your email to confirm it, then sign in.")

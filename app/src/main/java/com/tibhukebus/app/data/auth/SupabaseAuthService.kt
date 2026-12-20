@@ -13,6 +13,13 @@ interface SupabaseAuthService {
         @Body body: PasswordRequest
     ): AuthSession
 
+    @POST("auth/v1/token")
+    suspend fun idTokenLogin(
+        @Query("grant_type") grantType: String = "id_token",
+        @Header("apikey") anonKey: String,
+        @Body body: IdTokenRequest
+    ): AuthSession
+
     @POST("auth/v1/signup")
     suspend fun signUp(
         @Header("apikey") anonKey: String,
